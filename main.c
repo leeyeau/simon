@@ -1,21 +1,33 @@
 #include <stdio.h>
-#include "search.h"
+#include "document.h"
 
 int main(void)
 {
-    int frequencies[] = {3, 2};
-    int score = calculateScore(frequencies, 2);
-    printf("Document Score: %d\n", score);
+    DocumentCollection documents;
 
-    int scores[] = {3, 5, 5};
-    int docIDs[] = {1, 3, 2};
-
-    sortResults(scores, docIDs, 3);
-
-    for (int i = 0; i < 3; i++)
-    {
-        printf("Doc %d - Score: %d\n", docIDs[i], scores[i]);
+    printf("Welcome to Simon!\n");
+    printf("Loading documents...\n\n");
+    
+    if (!loadDocuments("20_newsgroups",
+                   "document_list.txt",
+                   &documents)) {
+        printf("Document loading failed.\n");
+        return 1;
     }
+
+    printf("Total documents loaded: %zu\n",
+           documents.count);
+
+    printf("Total words: %zu\n\n",
+           documents.total_words);
+
+    printf("First five documents:\n\n");
+
+    displayDocumentList(&documents);
+
+    freeDocuments(&documents);
+
+    printf("Memory released successfully.\n");
 
     return 0;
 }
