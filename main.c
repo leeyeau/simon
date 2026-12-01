@@ -1,27 +1,12 @@
-/*
- * main.c - The menu program the user runs.
- * Person 5 (User Interface, Statistics & Integration)
- *
- * main() owns one AppState and loops: show the menu, read a choice,
- * call one function for that choice. Each option first checks the
- * earlier steps were done (you cannot search before building the index)
- * and prints a clear message instead of crashing.
- *
- * Who provides what:
- *   loadDocuments, freeDocuments ......... Person 1 (document.c)
- *   cleaning up words (inside index/search)  Person 2
- *   buildIndex, freeIndex ................. Person 3 (index.c)
- *   searchDocuments ....................... Person 4 (search.c)
- *   main.c, ui.c, stats.c, report.c ....... Person 5
- */
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
 
 #include "app.h"
 #include "ui.h"
+#include "stats.h"
 
-#define MIN_DOCS_REQUIRED   50        /* coursework brief, section 4.1 */
+#define MIN_DOCS_REQUIRED   50        
 #define MIN_WORDS_REQUIRED  100000
 
 void initApp(AppState *app)
@@ -35,7 +20,7 @@ void initApp(AppState *app)
     app->topN = DEFAULT_TOP_N;
 }
 
-/* Free the index. The last search goes too, because it came from it. */
+
 void clearIndex(AppState *app)
 {
     if (app->indexBuilt) {
@@ -45,7 +30,7 @@ void clearIndex(AppState *app)
     app->indexBuilt = 0;
 }
 
-/* Free everything before the program ends or a new collection is loaded. */
+
 void cleanupApp(AppState *app)
 {
     clearIndex(app);
@@ -149,7 +134,7 @@ void buildIndexOption(AppState *app)
         return;
     }
     app->indexBuilt = 1;
-    printf("Index built.\n");
+    printf("Index built: %d unique terms.\n", countTerms(app->index));
     printf("You can now search (option 4).\n");
 }
 
@@ -166,7 +151,7 @@ int main(void)
     while (running) {
         displayMenu(&app);
         if (!readIntInRange("Enter choice: ", 1, 7, &choice)) {
-            break;                              /* input has ended */
+            break;                             
         }
         printf("\n");
 
@@ -178,7 +163,7 @@ int main(void)
             buildIndexOption(&app);
             break;
         case 3:
-            notReadyYet();
+            showStatistics(&app);
             break;
         case 4:
             notReadyYet();
@@ -193,7 +178,7 @@ int main(void)
             running = 0;
             break;
         default:
-            break;                              /* cannot happen: range checked */
+            break;                             
         }
 
         if (inputClosed()) {
