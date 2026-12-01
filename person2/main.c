@@ -10,5 +10,8 @@ int main(void) {
     normalizeText(text, clean);
     printf("Lowercase text: %s\n", clean);
 
+    removePunctuation(clean);
+    printf("Without punctuation: %s\n", clean);
+
     return 0;
 }

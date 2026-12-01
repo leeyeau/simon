@@ -11,3 +11,12 @@ void normalizeText(char input[], char output[]) {
     output[i] = '\0';
 }
 
+void removePunctuation(char *str) {
+    int i = 0;
+    while (str[i] != '\0') {
+        if (ispunct(str[i])) {
+            str[i] = ' ';
+        }
+        i++;
+    }
+}
