@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include "index.h"
-#include "index.c"
 
 int main(void)
 {
