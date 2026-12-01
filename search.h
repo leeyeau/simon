@@ -1,0 +1,2 @@
+int calculateScore(int frequencies[], int count);
+void sortResults(int scores[], int docIDs[], int count);
