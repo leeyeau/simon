@@ -1,17 +1,33 @@
 #include <stdio.h>
-#include "tokenizer.h"
+#include "document.h"
 
-int main(void) {
-    char text[] = "Renewable Energy is IMPORTANT!";
-    char clean[MAX_TEXT];
+int main(void)
+{
+    DocumentCollection documents;
 
-    printf("Original text: %s\n", text);
+    printf("Welcome to Simon!\n");
+    printf("Loading documents...\n\n");
+    
+    if (!loadDocuments("20_newsgroups",
+                   "document_list.txt",
+                   &documents)) {
+        printf("Document loading failed.\n");
+        return 1;
+    }
 
-    normalizeText(text, clean);
-    printf("Lowercase text: %s\n", clean);
+    printf("Total documents loaded: %zu\n",
+           documents.count);
 
-    removePunctuation(clean);
-    printf("Without punctuation: %s\n", clean);
+    printf("Total words: %zu\n\n",
+           documents.total_words);
+
+    printf("First five documents:\n\n");
+
+    displayDocumentList(&documents);
+
+    freeDocuments(&documents);
+
+    printf("Memory released successfully.\n");
 
     return 0;
 }
