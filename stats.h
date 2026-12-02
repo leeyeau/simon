@@ -14,6 +14,10 @@ void writeCollectionStats(FILE *out, const AppState *app);
 
 void writeDocumentStats(FILE *out, const AppState *app, int pause);
 
+void writeIndexStats(FILE *out, const AppState *app);
+
+void writeTopTerms(FILE *out, const AppState *app, int n);
+
 void showStatistics(const AppState *app);
 
 #endif
