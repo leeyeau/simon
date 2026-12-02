@@ -3,15 +3,17 @@
 
 int main(void) {
     char text[] = "Renewable Energy is IMPORTANT!";
-    char clean[MAX_TEXT];
+    char words[MAX_WORDS][WORD_LEN];
+    int total;
+    int i;
 
-    printf("Original text: %s\n", text);
+    printf("Original text: %s\n\n", text);
 
-    normalizeText(text, clean);
-    printf("Lowercase text: %s\n", clean);
-
-    removePunctuation(clean);
-    printf("Without punctuation: %s\n", clean);
+    total = tokenizeText(text, words);
+    printf("Tokens (%d):\n", total);
+    for (i = 0; i < total; i++) {
+        printf("%d. %s\n", i + 1, words[i]);
+    }
 
     return 0;
 }

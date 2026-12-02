@@ -20,3 +20,33 @@ void removePunctuation(char *str) {
         i++;
     }
 }
+
+/* Copies str into copy (at most MAX_TEXT - 1 characters), so the
+   original text is never changed by the cleaning steps. */
+void copyText(char *str, char *copy) {
+    int i = 0;
+    while (str[i] != '\0' && i < MAX_TEXT - 1) {
+        copy[i] = str[i];
+        i++;
+    }
+    copy[i] = '\0';
+}
+
+int tokenizeText(char *str, char words[][WORD_LEN]) {
+    char copy[MAX_TEXT];
+    char *word;
+    int count = 0;
+
+    copyText(str, copy);
+    normalizeText(copy, copy);
+    removePunctuation(copy);
+
+    word = strtok(copy, " \t\n\r");
+    while (word != NULL && count < MAX_WORDS) {
+        strncpy(words[count], word, WORD_LEN - 1);
+        words[count][WORD_LEN - 1] = '\0';
+        count++;
+        word = strtok(NULL, " \t\n\r");
+    }
+    return count;
+}
