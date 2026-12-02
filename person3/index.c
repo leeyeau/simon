@@ -28,8 +28,8 @@ int addWord(char word[], int docID)
     {
         if (strcmp(terms[i].word, word) == 0)
         {
-            position = i;
-            break;
+        position = i;
+        break;
         }
     }
 
@@ -43,7 +43,7 @@ int addWord(char word[], int docID)
             {
                 if (current->frequency == INT_MAX)
                 {
-                    return 0;
+                return 0;
                 }
                 current->frequency++;
                 return 1;
@@ -78,4 +78,22 @@ int addWord(char word[], int docID)
     terms[position].head = newPosting;
 
     return 1;
+}
+struct Posting *searchIndex(char word[])
+{
+    int i;
+
+    if (word == NULL || word[0] == '\0')
+    {
+        return NULL;
+    }
+
+    for (i = 0; i < termCount; i++)
+    {
+    if (strcmp(terms[i].word, word) == 0)
+    {
+        return terms[i].head;
+    }
+    }
+    return NULL;
 }
