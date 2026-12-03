@@ -9,6 +9,9 @@ int main(void) {
 
     printf("Original text: %s\n\n", text);
 
+    total = countTerms(text);
+    printf("Total number of terms: %d\n", total);
+
     total = tokenizeText(text, words);
     printf("Tokens (%d):\n", total);
     for (i = 0; i < total; i++) {

@@ -50,3 +50,20 @@ int tokenizeText(char *str, char words[][WORD_LEN]) {
     }
     return count;
 }
+
+int countTerms(char *str) {
+    char copy[MAX_TEXT];
+    char *word;
+    int count = 0;
+
+    copyText(str, copy);
+    normalizeText(copy, copy);
+    removePunctuation(copy);
+
+    word = strtok(copy, " \t\n\r");
+    while (word != NULL) {
+        count++;
+        word = strtok(NULL, " \t\n\r");
+    }
+    return count;
+}
