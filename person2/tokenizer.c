@@ -67,3 +67,38 @@ int countTerms(char *str) {
     }
     return count;
 }
+
+int wordFrequency(char *str, char words[][WORD_LEN], int counts[]) {
+    char copy[MAX_TEXT];
+    char *word;
+    int unique = 0;
+    int i;
+
+    copyText(str, copy);
+    normalizeText(copy, copy);
+    removePunctuation(copy);
+
+    word = strtok(copy, " \t\n\r");
+    while (word != NULL && unique < MAX_WORDS) {
+        int found = -1;
+
+        for (i = 0; i < unique; i++) {
+            if (strcmp(words[i], word) == 0) {
+                found = i;
+                break;
+            }
+        }
+
+        if (found == -1) {
+            strncpy(words[unique], word, WORD_LEN - 1);
+            words[unique][WORD_LEN - 1] = '\0';
+            counts[unique] = 1;
+            unique++;
+        } else {
+            counts[found]++;
+        }
+
+        word = strtok(NULL, " \t\n\r");
+    }
+    return unique;
+}
