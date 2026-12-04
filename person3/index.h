@@ -19,4 +19,5 @@ struct Term
 
 int addWord(char word[], int docID);
 struct Posting *searchIndex(char word[]);
+void displayPostings(struct Posting *head);
 #endif
