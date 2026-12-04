@@ -153,7 +153,7 @@ int askYesNo(const char *prompt)
 {
     char buf[16];
 
-    if (readLine(prompt, buf, sizeof buf) != INPUT_OK) {
+    if (readLine(prompt, buf, sizeof     buf) != INPUT_OK) {
         return 0;
     }
     trim(buf);
