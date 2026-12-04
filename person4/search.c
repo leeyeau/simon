@@ -32,3 +32,31 @@ void sortResults(int scores[], int docIDs[], int count)
         }
     }
 }
+
+void displayResults(int scores[], int docIDs[], int count, int topN)
+{
+    if (count <= 0)
+    {
+        printf("No matching documents found.\n");
+        return;
+    }
+
+    if (topN <= 0)
+    {
+        printf("Top N must be greater than 0.\n");
+        return;
+    }
+
+    if (topN > count)
+    {
+        topN = count;
+    }
+
+    printf("\nTop %d Search Results:\n", topN);
+
+    for (int i = 0; i < topN; i++)
+    {
+        printf("%d. Doc %d - Score: %d\n",
+               i + 1, docIDs[i], scores[i]);
+    }
+}

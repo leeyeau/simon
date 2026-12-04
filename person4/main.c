@@ -12,10 +12,7 @@ int main(void)
 
     sortResults(scores, docIDs, 3);
 
-    for (int i = 0; i < 3; i++)
-    {
-        printf("Doc %d - Score: %d\n", docIDs[i], scores[i]);
-    }
+    displayResults(scores, docIDs, 3, 2);
 
     return 0;
 }
