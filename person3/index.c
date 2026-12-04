@@ -97,3 +97,19 @@ struct Posting *searchIndex(char word[])
     }
     return NULL;
 }
+void displayPostings(struct Posting *head)
+{
+    struct Posting *current = head;
+
+    if (head == NULL)
+    {
+        printf("No documents found.\n");
+        return;
+    }
+
+    while (current != NULL)
+    {
+        printf("Doc %d: %d times\n", current->docID, current->frequency);
+        current = current->next;
+    }
+}
