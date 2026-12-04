@@ -12,5 +12,6 @@ int main(void)
     }
 
     printf("Added finley to Doc 1.\n");
+    displayPostings(searchIndex(word));
     return 0;
 }
