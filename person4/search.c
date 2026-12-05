@@ -60,3 +60,27 @@ void displayResults(int scores[], int docIDs[], int count, int topN)
                i + 1, docIDs[i], scores[i]);
     }
 }
+
+int searchDocuments(int frequencies[][2], int scores[], int docIDs[], int docCount, int termCount)
+{
+    int count = 0;
+
+    if (termCount <= 0 || termCount > 2)
+    {
+        return 0;
+    }
+
+    for (int i = 0; i < docCount; i++)
+    {
+        int score = calculateScore(frequencies[i], termCount);
+
+        if (score > 0)
+        {
+            scores[count] = score;
+            docIDs[count] = i + 1;
+            count++;
+        }
+    }
+
+    return count;
+}
