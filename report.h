@@ -6,4 +6,6 @@
 
 void writeResultsTable(FILE *out, const AppState *app, int limit);
 
+int saveReport(const AppState *app, const char *txtPath, const char *csvPath);
+
 #endif

@@ -25,7 +25,7 @@ void initApp(AppState *app)
     app->topN = DEFAULT_TOP_N;
 }
 
-// Free the index. The last search goes too, because it came from it. 
+// Freeing the index. 
 void clearIndex(AppState *app)
 {
     if (app->indexBuilt) {
@@ -37,7 +37,7 @@ void clearIndex(AppState *app)
     app->lastQuery[0] = '\0';
 }
 
-// Free everything before the program ends or a new collection is loaded. 
+//Free everything before the program ends or a new collection is loaded. 
 void cleanupApp(AppState *app)
 {
     clearIndex(app);
@@ -69,13 +69,7 @@ void displayMenu(const AppState *app)
     printLine();
 }
 
-// For menu options that are not written yet. 
-void notReadyYet(void)
-{
-    printf("This option is not ready yet.\n");
-}
-
-// 1. Load Document Collection (calls Person 1's loadDocuments) 
+// 1. Load Document Collection
 void loadCollection(AppState *app)
 {
     char folder[DOCUMENT_FILENAME_MAX];
@@ -97,7 +91,7 @@ void loadCollection(AppState *app)
         return;
     }
 
-    cleanupApp(app);            // the old index belongs to the old documents 
+    cleanupApp(app);          
 
     printf("Loading documents from '%s' ...\n", folder);
     if (!loadDocuments(folder, listFile, &app->documents)) {
@@ -121,7 +115,7 @@ void loadCollection(AppState *app)
     printf("Next step: option 2 (Build Inverted Index).\n");
 }
 
-// 2. Build Inverted Index (calls Person 3's buildIndex) 
+// Build Inverted Index 
 void buildIndexOption(AppState *app)
 {
     if (!app->documentsLoaded) {
@@ -145,6 +139,7 @@ void buildIndexOption(AppState *app)
     printf("You can now search (option 4).\n");
 }
 
+// Search Documents 
 void searchOption(AppState *app)
 {
     char query[MAX_QUERY_LEN];
@@ -203,7 +198,7 @@ int equalsIgnoreCase(const char *a, const char *b)
     return *a == *b;
 }
 
-// Print a document's text, 20 lines at a time. 
+// Print a document's text
 void printDocumentPaged(const Document *d)
 {
     const char *p = d->content;
@@ -230,7 +225,7 @@ void printDocumentPaged(const Document *d)
     printLine();
 }
 
-//view doc
+// View Document
 void viewDocument(const AppState *app)
 {
     char input[DOCUMENT_FILENAME_MAX];
@@ -254,7 +249,7 @@ void viewDocument(const AppState *app)
         return;
     }
 
-    if (input[0] == '#') {                                   
+    if (input[0] == '#') {                                   //by rank 
         if (app->resultCount == 0) {
             printf("There are no search results yet. Run a search first.\n");
             return;
@@ -264,14 +259,14 @@ void viewDocument(const AppState *app)
             return;
         }
         d = findDocumentById(&app->documents, app->results[number - 1].docID);
-    } else if (parseInt(input, &number)) {                 
+    } else if (parseInt(input, &number)) {                  // ID 
         d = findDocumentById(&app->documents, number);
         if (d == NULL) {
             printf("No document has ID %d (valid IDs: 1 to %zu).\n",
                    number, app->documents.count);
             return;
         }
-    } else {                                                
+    } else {                                                 // file name
         for (i = 0; i < app->documents.count; i++) {
             if (equalsIgnoreCase(app->documents.items[i].filename, input)) {
                 d = &app->documents.items[i];
@@ -298,6 +293,37 @@ void viewDocument(const AppState *app)
     }
 }
 
+//Save Report
+void saveReportOption(const AppState *app)
+{
+    char name[64];
+    char txtPath[72];                
+    char csvPath[72];
+
+    if (!app->documentsLoaded) {
+        printf("Nothing to report yet. Load the documents first (option 1).\n");
+        return;
+    }
+    if (!readText("Report name, without .txt or .csv [Enter = report]: ",
+                  name, sizeof name, "report")) {
+        return;
+    }
+    if (!isSafeFileName(name)) {
+        printf("Invalid file name. Do not use * ? \" < > |\n");
+        return;
+    }
+    sprintf(txtPath, "%s.txt", name);
+    sprintf(csvPath, "%s.csv", name);
+
+    if (app->lastQuery[0] == '\0') {
+        printf("Note: no search has been run, so the report has statistics only.\n");
+    }
+    if (saveReport(app, txtPath, csvPath) == 0) {
+        printf("Saved '%s' (statistics and last search) and '%s' (results table).\n",
+               txtPath, csvPath);
+    }
+}
+
 int main(void)
 {
     AppState app;
@@ -311,7 +337,7 @@ int main(void)
     while (running) {
         displayMenu(&app);
         if (!readIntInRange("Enter choice: ", 1, 7, &choice)) {
-            break;                              /* input has ended */
+            break;                              
         }
         printf("\n");
 
@@ -332,19 +358,18 @@ int main(void)
             viewDocument(&app);
             break;
         case 6:
-            notReadyYet();
+            saveReportOption(&app);
             break;
         case 7:
             running = 0;
             break;
         default:
-            break;                             
+            break;                              
         }
 
         if (inputClosed()) {
             break;
         }
-        // Options 3 and 4 have their own loops, so no pause after them. 
         if (running && choice != 3 && choice != 4) {
             pauseForEnter();
         }
