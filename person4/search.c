@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "search.h"
+#include "index.h"
 
 int calculateScore(int frequencies[], int count)
 {
@@ -61,25 +62,18 @@ void displayResults(int scores[], int docIDs[], int count, int topN)
     }
 }
 
-int searchDocuments(int frequencies[][2], int scores[], int docIDs[], int docCount, int termCount)
+int searchDocuments(char word[], int scores[], int docIDs[], int maxResults)
 {
     int count = 0;
+    struct Posting *current = searchIndex(word);
 
-    if (termCount <= 0 || termCount > 2)
+    while (current != NULL && count < maxResults)
     {
-        return 0;
-    }
-
-    for (int i = 0; i < docCount; i++)
-    {
-        int score = calculateScore(frequencies[i], termCount);
-
-        if (score > 0)
-        {
-            scores[count] = score;
-            docIDs[count] = i + 1;
-            count++;
-        }
+        int frequencies[1] = {current->frequency};
+        scores[count] = calculateScore(frequencies, 1);
+        docIDs[count] = current->docID;
+        count++;
+        current = current->next;
     }
 
     return count;

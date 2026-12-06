@@ -1,17 +1,22 @@
 #include <stdio.h>
 #include "search.h"
+#include "index.h"
 
 int main(void)
 {
-    int frequencies[3][2] = {{2, 1}, {0, 0}, {1, 2}};
-    int scores[3];
-    int docIDs[3];
-    int termCount = 2;
+    int scores[10];
+    int docIDs[10];
+    char word[] = "apple";
 
-    int count = searchDocuments(frequencies, scores, docIDs, 3, termCount);
+    addWord("apple", 1);
+    addWord("apple", 1);
+    addWord("banana", 2);
+    addWord("apple", 3);
 
+    int count = searchDocuments(word, scores, docIDs, 10);
     sortResults(scores, docIDs, count);
-    displayResults(scores, docIDs, count, 5);
+    displayResults(scores, docIDs, count, 3);
 
+    freeIndex();
     return 0;
 }
