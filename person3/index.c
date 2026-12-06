@@ -113,3 +113,22 @@ void displayPostings(struct Posting *head)
         current = current->next;
     }
 }
+void freeIndex(void)
+{
+    int i;
+    struct Posting *current;
+    struct Posting *nextPosting;
+
+    for (i = 0; i < termCount; i++)
+    {
+        current = terms[i].head;
+        while (current != NULL)
+        {
+            nextPosting = current->next;
+            free(current);
+            current = nextPosting;
+        }
+        terms[i].head = NULL;
+    }
+    termCount = 0;
+}
