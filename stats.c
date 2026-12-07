@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -7,6 +8,7 @@
 
 #define ROWS_PER_PAGE 20
 #define MAX_TOP_TERMS 50
+
 
 typedef struct {
     const char *word;
@@ -131,9 +133,10 @@ void writeDocumentStats(FILE *out, const AppState *app, int pause)
     if (unique == NULL) {
         fprintf(out, "(The Unique column is filled in after the index is built.)\n");
     }
-    free(unique);                       /* free(NULL) is safe */
+    free(unique);                      
     fprintf(out, "\n");
 }
+
 
 TermStat computeTermStat(const Term *t)
 {
@@ -150,13 +153,12 @@ TermStat computeTermStat(const Term *t)
     return s;
 }
 
-/* 1 if a should come before b in a "most frequent" list. */
 int ranksHigher(const TermStat *a, const TermStat *b)
 {
     if (a->totalFreq != b->totalFreq) {
         return a->totalFreq > b->totalFreq;
     }
-    return strcmp(a->word, b->word) < 0;      /* tie: alphabetical */
+    return strcmp(a->word, b->word) < 0;     
 }
 
 void writeIndexStats(FILE *out, const AppState *app)
@@ -178,8 +180,8 @@ void writeIndexStats(FILE *out, const AppState *app)
     widest.totalFreq = 0;
     widest.docFreq = 0;
 
-    for (t = app->index; t != NULL; t = t->next) {   /* every term */
-        TermStat s = computeTermStat(t);              /* every posting */
+    for (t = app->index; t != NULL; t = t->next) {   
+        TermStat s = computeTermStat(t);              
 
         terms++;
         postings += s.docFreq;
@@ -226,15 +228,14 @@ void writeTopTerms(FILE *out, const AppState *app, int n)
     for (t = app->index; t != NULL; t = t->next) {
         TermStat s = computeTermStat(t);
 
-        /* find where s belongs in the sorted top[] array */
+
         i = filled;
         while (i > 0 && ranksHigher(&s, &top[i - 1])) {
             i--;
         }
         if (i >= n) {
-            continue;                         /* not in the top n */
+            continue;                        
         }
-        /* shift lower entries down one place (the last drops off if full) */
         j = (filled < n) ? filled : n - 1;
         for (; j > i; j--) {
             top[j] = top[j - 1];

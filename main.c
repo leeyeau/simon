@@ -25,7 +25,6 @@ void initApp(AppState *app)
     app->topN = DEFAULT_TOP_N;
 }
 
-// Freeing the index. 
 void clearIndex(AppState *app)
 {
     if (app->indexBuilt) {
@@ -37,7 +36,6 @@ void clearIndex(AppState *app)
     app->lastQuery[0] = '\0';
 }
 
-//Free everything before the program ends or a new collection is loaded. 
 void cleanupApp(AppState *app)
 {
     clearIndex(app);
@@ -69,7 +67,7 @@ void displayMenu(const AppState *app)
     printLine();
 }
 
-// 1. Load Document Collection
+//Load document collection
 void loadCollection(AppState *app)
 {
     char folder[DOCUMENT_FILENAME_MAX];
@@ -91,7 +89,7 @@ void loadCollection(AppState *app)
         return;
     }
 
-    cleanupApp(app);          
+    cleanupApp(app);            
 
     printf("Loading documents from '%s' ...\n", folder);
     if (!loadDocuments(folder, listFile, &app->documents)) {
@@ -115,7 +113,7 @@ void loadCollection(AppState *app)
     printf("Next step: option 2 (Build Inverted Index).\n");
 }
 
-// Build Inverted Index 
+//person's 3
 void buildIndexOption(AppState *app)
 {
     if (!app->documentsLoaded) {
@@ -139,7 +137,7 @@ void buildIndexOption(AppState *app)
     printf("You can now search (option 4).\n");
 }
 
-// Search Documents 
+//person's 4 search doc
 void searchOption(AppState *app)
 {
     char query[MAX_QUERY_LEN];
@@ -186,6 +184,7 @@ void searchOption(AppState *app)
     }
 }
 
+//to find doc name
 int equalsIgnoreCase(const char *a, const char *b)
 {
     while (*a != '\0' && *b != '\0') {
@@ -198,7 +197,7 @@ int equalsIgnoreCase(const char *a, const char *b)
     return *a == *b;
 }
 
-// Print a document's text
+//print doc txt
 void printDocumentPaged(const Document *d)
 {
     const char *p = d->content;
@@ -225,7 +224,7 @@ void printDocumentPaged(const Document *d)
     printLine();
 }
 
-// View Document
+//view document
 void viewDocument(const AppState *app)
 {
     char input[DOCUMENT_FILENAME_MAX];
@@ -249,7 +248,7 @@ void viewDocument(const AppState *app)
         return;
     }
 
-    if (input[0] == '#') {                                   //by rank 
+    if (input[0] == '#') {                                  
         if (app->resultCount == 0) {
             printf("There are no search results yet. Run a search first.\n");
             return;
@@ -259,14 +258,14 @@ void viewDocument(const AppState *app)
             return;
         }
         d = findDocumentById(&app->documents, app->results[number - 1].docID);
-    } else if (parseInt(input, &number)) {                  // ID 
+    } else if (parseInt(input, &number)) {                  
         d = findDocumentById(&app->documents, number);
         if (d == NULL) {
             printf("No document has ID %d (valid IDs: 1 to %zu).\n",
                    number, app->documents.count);
             return;
         }
-    } else {                                                 // file name
+    } else {                                                
         for (i = 0; i < app->documents.count; i++) {
             if (equalsIgnoreCase(app->documents.items[i].filename, input)) {
                 d = &app->documents.items[i];
@@ -293,11 +292,11 @@ void viewDocument(const AppState *app)
     }
 }
 
-//Save Report
+//save report
 void saveReportOption(const AppState *app)
 {
     char name[64];
-    char txtPath[72];                
+    char txtPath[72];                 
     char csvPath[72];
 
     if (!app->documentsLoaded) {
@@ -337,7 +336,7 @@ int main(void)
     while (running) {
         displayMenu(&app);
         if (!readIntInRange("Enter choice: ", 1, 7, &choice)) {
-            break;                              
+            break;                            
         }
         printf("\n");
 

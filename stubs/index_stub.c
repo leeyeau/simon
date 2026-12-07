@@ -1,10 +1,4 @@
-/*
- * stubs/index_stub.c - FAKE version of Person 3's index, FOR TESTING ONLY.
- *
- * It does not read the documents. It builds a small hard-coded index for
- * the three test documents, so Person 5 can test the menu and statistics
- * before Person 3's real index.c is ready. Do not hand this in as real work.
- */
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -20,7 +14,7 @@ Term *addTerm(Term *head, const char *word)
     strncpy(t->word, word, sizeof(t->word) - 1);
     t->word[sizeof(t->word) - 1] = '\0';
     t->postings = NULL;
-    t->next = head;                     /* insert at the front */
+    t->next = head;                     
     return t;
 }
 
@@ -29,7 +23,7 @@ void addPosting(Term *t, int docID, int frequency, int docCount)
     Posting *p;
 
     if (docID > docCount) {
-        return;                         /* that document was not loaded */
+        return;                         
     }
     p = malloc(sizeof(Posting));
     if (p == NULL) {

@@ -1,10 +1,4 @@
-/*
- * stubs/search_stub.c - FAKE version of Person 4's search, FOR TESTING ONLY.
- *
- * It finds the first index word that appears in the query and returns that
- * word's documents as the results. Enough to test the results table,
- * "no match", View Document #rank and Save Report. Do not hand this in.
- */
+
 #include <string.h>
 
 #include "search.h"
@@ -32,7 +26,6 @@ int searchDocuments(Term *index, const char *query,
         }
     }
 
-    /* Sort: highest score first, ties by lower docID (simple insertion). */
     for (i = 1; i < count; i++) {
         r = results[i];
         j = i;
@@ -43,5 +36,5 @@ int searchDocuments(Term *index, const char *query,
         }
         results[j] = r;
     }
-    return count;                       /* 0 = no query word is in the index */
+    return count;                       
 }

@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,7 +36,6 @@ InputStatus readLine(const char *prompt, char buf[], size_t size)
         buf[len - 1] = '\0';                 
         len--;
     } else {
-
         while ((ch = getchar()) != '\n' && ch != EOF) {
             extra = 1;
         }
@@ -44,6 +44,7 @@ InputStatus readLine(const char *prompt, char buf[], size_t size)
             return INPUT_TOO_LONG;
         }
     }
+
 
     if (len > 0 && buf[len - 1] == '\r') {
         buf[len - 1] = '\0';
@@ -60,7 +61,7 @@ void trim(char s[])
         start++;
     }
     if (start != s) {
-        memmove(s, start, strlen(start) + 1);   
+        memmove(s, start, strlen(start) + 1);  
     }
 
     len = strlen(s);
@@ -76,14 +77,14 @@ int parseInt(const char *s, int *out)
     long value;
 
     if (s == NULL || *s == '\0') {
-        return 0;                        
+        return 0;                         
     }
     value = strtol(s, &end, 10);
     if (end == s || *end != '\0') {
-        return 0;                         /* e.g. "abc" or "12abc" */
+        return 0;                        
     }
     if (value < -MAX_INPUT_NUMBER || value > MAX_INPUT_NUMBER) {
-        return 0;                         /* number too big */
+        return 0;                       
     }
     *out = (int)value;
     return 1;
@@ -153,7 +154,7 @@ int askYesNo(const char *prompt)
 {
     char buf[16];
 
-    if (readLine(prompt, buf, sizeof     buf) != INPUT_OK) {
+    if (readLine(prompt, buf, sizeof buf) != INPUT_OK) {
         return 0;
     }
     trim(buf);

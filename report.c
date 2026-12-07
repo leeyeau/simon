@@ -1,9 +1,11 @@
+
 #include <stdio.h>
 #include <string.h>
 
 #include "report.h"
 #include "stats.h"
 
+//file name or unknown
 const char *docName(const AppState *app, int docID)
 {
     const Document *d = findDocumentById(&app->documents, docID);
@@ -29,6 +31,7 @@ void writeResultsTable(FILE *out, const AppState *app, int limit)
     }
 }
 
+
 void writeCsvField(FILE *out, const char *s)
 {
     fputc('"', out);
@@ -47,7 +50,7 @@ int writeTextReport(const AppState *app, const char *path)
     FILE *fp = fopen(path, "w");
 
     if (fp == NULL) {
-        return -1;                      
+        return -1;                       
     }
 
     fprintf(fp, "DOCUMENT SEARCH SYSTEM - REPORT\n\n");
@@ -68,7 +71,7 @@ int writeTextReport(const AppState *app, const char *path)
         }
     }
     fprintf(fp, "\n");
-    writeDocumentStats(fp, app, 0);      
+    writeDocumentStats(fp, app, 0);       
 
     if (fclose(fp) != 0) {
         return -1;

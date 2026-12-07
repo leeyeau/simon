@@ -6,10 +6,11 @@
 
 
 typedef enum {
-    INPUT_OK,        
+    INPUT_OK,       
     INPUT_TOO_LONG,  
-    INPUT_CLOSED     
+    INPUT_CLOSED    
 } InputStatus;
+
 
 InputStatus readLine(const char *prompt, char buf[], size_t size);
 
@@ -20,6 +21,7 @@ int parseInt(const char *s, int *out);
 int readIntInRange(const char *prompt, int min, int max, int *out);
 
 int readText(const char *prompt, char buf[], size_t size, const char *defaultText);
+
 
 int isSafeFileName(const char *name);
 
