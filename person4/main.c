@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "search.h"
 #include "index.h"
-#include "clean.h"
+#include "tokenizer.h"
 
 int main(void)
 {
