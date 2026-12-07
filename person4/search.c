@@ -62,19 +62,59 @@ void displayResults(int scores[], int docIDs[], int count, int topN)
     }
 }
 
-int searchDocuments(char word[], int scores[], int docIDs[], int maxResults)
+int searchDocuments(char words[][32], int termCount,
+                    int scores[], int docIDs[], int maxResults)
 {
-    int count = 0;
-    struct Posting *current = searchIndex(word);
+    int resultCount = 0;
 
-    while (current != NULL && count < maxResults)
+    if (termCount <= 0 || termCount > 100 || maxResults <= 0)
     {
-        int frequencies[1] = {current->frequency};
-        scores[count] = calculateScore(frequencies, 1);
-        docIDs[count] = current->docID;
-        count++;
-        current = current->next;
+        return 0;
     }
 
-    return count;
+    for (int i = 0; i < termCount; i++)
+    {
+        struct Posting *current = searchIndex(words[i]);
+
+        while (current != NULL)
+        {
+            int docID = current->docID;
+            int found = 0;
+
+            for (int j = 0; j < resultCount; j++)
+            {
+                if (docIDs[j] == docID)
+                {
+                    found = 1;
+                    break;
+                }
+            }
+
+            if (!found && resultCount < maxResults)
+            {
+                int frequencies[100] = {0};
+
+                for (int k = 0; k < termCount; k++)
+                {
+                    struct Posting *temp = searchIndex(words[k]);
+
+                    while (temp != NULL)
+                    {
+                        if (temp->docID == docID)
+                        {
+                            frequencies[k] = temp->frequency;
+                            break;
+                        }
+                        temp = temp->next;
+                    }
+                }
+
+                scores[resultCount] = calculateScore(frequencies, termCount);
+                docIDs[resultCount] = docID;
+                resultCount++;
+            }
+            current = current->next;
+        }
+    }
+    return resultCount;
 }
