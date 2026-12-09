@@ -2,6 +2,7 @@
 #include <string.h>
 #include <limits.h>
 #include "index.h"
+#include <stdio.h>
 
 static struct Term terms[MAX_TERMS];
 static int termCount = 0;
