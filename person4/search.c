@@ -1,14 +1,17 @@
 #include <stdio.h>
 #include "search.h"
 #include "index.h"
+#include <string.h>
 
 int calculateScore(int frequencies[], int count)
 {
     int score = 0;
+
     for (int i = 0; i < count; i++)
     {
         score += frequencies[i];
     }
+
     return score;
 }
 
@@ -62,8 +65,11 @@ void displayResults(int scores[], int docIDs[], int count, int topN)
     }
 }
 
-int searchDocuments(char words[][32], int termCount,
-                    int scores[], int docIDs[], int maxResults)
+int searchDocuments(char words[][32],
+                    int termCount,
+                    int scores[],
+                    int docIDs[],
+                    int maxResults)
 {
     int resultCount = 0;
 
@@ -74,6 +80,22 @@ int searchDocuments(char words[][32], int termCount,
 
     for (int i = 0; i < termCount; i++)
     {
+        int repeated = 0;
+
+        for (int k = 0; k < i; k++)
+        {
+            if (strcmp(words[i], words[k]) == 0)
+            {
+                repeated = 1;
+                break;
+            }
+        }
+
+        if (repeated)
+        {
+            continue;
+        }
+
         struct Posting *current = searchIndex(words[i]);
 
         while (current != NULL)
@@ -90,12 +112,28 @@ int searchDocuments(char words[][32], int termCount,
                 }
             }
 
-            if (!found && resultCount < maxResults)
+            if (!found)
             {
                 int frequencies[100] = {0};
 
                 for (int k = 0; k < termCount; k++)
                 {
+                    int duplicate = 0;
+
+                    for (int p = 0; p < k; p++)
+                    {
+                        if (strcmp(words[k], words[p]) == 0)
+                        {
+                            duplicate = 1;
+                            break;
+                        }
+                    }
+
+                    if (duplicate)
+                    {
+                        continue;
+                    }
+
                     struct Posting *temp = searchIndex(words[k]);
 
                     while (temp != NULL)
@@ -105,16 +143,46 @@ int searchDocuments(char words[][32], int termCount,
                             frequencies[k] = temp->frequency;
                             break;
                         }
+
                         temp = temp->next;
                     }
                 }
 
-                scores[resultCount] = calculateScore(frequencies, termCount);
-                docIDs[resultCount] = docID;
-                resultCount++;
+                int score = calculateScore(frequencies, termCount);
+
+                if (resultCount < maxResults)
+                {
+                    scores[resultCount] = score;
+                    docIDs[resultCount] = docID;
+                    resultCount++;
+                }
+                else
+                {
+                    int lowest = 0;
+
+                    for (int j = 1; j < resultCount; j++)
+                    {
+                        if (scores[j] < scores[lowest] ||
+                            (scores[j] == scores[lowest] &&
+                             docIDs[j] > docIDs[lowest]))
+                        {
+                            lowest = j;
+                        }
+                    }
+
+                    if (score > scores[lowest] ||
+                        (score == scores[lowest] &&
+                         docID < docIDs[lowest]))
+                    {
+                        scores[lowest] = score;
+                        docIDs[lowest] = docID;
+                    }
+                }
             }
+
             current = current->next;
         }
     }
+
     return resultCount;
 }
