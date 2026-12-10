@@ -54,5 +54,3 @@ dkms.conf
 # debug information files
 *.dwo
 
-# Dataset - download separately
-20_newsgroups/
