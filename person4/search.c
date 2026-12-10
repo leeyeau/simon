@@ -65,7 +65,7 @@ void displayResults(int scores[], int docIDs[], int count, int topN)
     }
 }
 
-int searchDocuments(char words[][32],
+int searchDocuments(char words[][WORD_LEN],
                     int termCount,
                     int scores[],
                     int docIDs[],
@@ -73,7 +73,7 @@ int searchDocuments(char words[][32],
 {
     int resultCount = 0;
 
-    if (termCount <= 0 || termCount > 100 || maxResults <= 0)
+    if (termCount <= 0 || termCount > MAX_WORDS || maxResults <= 0)
     {
         return 0;
     }
@@ -114,7 +114,7 @@ int searchDocuments(char words[][32],
 
             if (!found)
             {
-                int frequencies[100] = {0};
+                int frequencies[MAX_WORDS] = {0};
 
                 for (int k = 0; k < termCount; k++)
                 {
