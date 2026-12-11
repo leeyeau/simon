@@ -133,3 +133,17 @@ void freeIndex(void)
     }
     termCount = 0;
 }
+
+int indexTermCount(void)
+{
+    return termCount;
+}
+
+const struct Term *indexTermAt(int position)
+{
+    if (position < 0 || position >= termCount)
+    {
+        return NULL;
+    }
+    return &terms[position];
+}
