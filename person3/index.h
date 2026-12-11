@@ -21,4 +21,6 @@ int addWord(char word[], int docID);
 struct Posting *searchIndex(char word[]);
 void displayPostings(struct Posting *head);
 void freeIndex(void);
+int indexTermCount(void);
+const struct Term *indexTermAt(int position);
 #endif
