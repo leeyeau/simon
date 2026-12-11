@@ -6,8 +6,8 @@
 #include "index.h"           
 #include "search.h"         
 
-#define DEFAULT_FOLDER   "20_newsgroups"       
-#define DEFAULT_LIST     "document_list.txt"
+#define DEFAULT_FOLDER "bbcsport"
+#define DEFAULT_LIST   "bbcsport_document_list.txt"
 #define DEFAULT_TOP_N    10                    
 #define MAX_QUERY_LEN    256
 #define MAX_RESULTS      100
