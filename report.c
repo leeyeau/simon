@@ -63,7 +63,7 @@ int writeTextReport(const AppState *app, const char *path)
         fprintf(fp, "No search has been run yet.\n");
     } else {
         fprintf(fp, "Query            : %s\n", app->lastQuery);
-        fprintf(fp, "Matching docs    : %d\n\n", app->resultCount);
+        fprintf(fp, "Results retained : %d\n\n", app->resultCount);
         if (app->resultCount == 0) {
             fprintf(fp, "No documents matched this query.\n");
         } else {

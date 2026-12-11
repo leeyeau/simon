@@ -24,17 +24,6 @@ const Document *findDocumentById(const DocumentCollection *docs, int id)
     return &docs->items[id - 1];
 }
 
-int countTerms(const Term *head)
-{
-    int n = 0;
-
-    while (head != NULL) {
-        n++;
-        head = head->next;
-    }
-    return n;
-}
-
 void writeCollectionStats(FILE *out, const AppState *app)
 {
     const DocumentCollection *c = &app->documents;
@@ -73,7 +62,7 @@ void writeCollectionStats(FILE *out, const AppState *app)
                 longest->filename, longest->word_count);
     }
     if (app->indexBuilt) {
-        fprintf(out, "Unique terms            : %d\n", countTerms(app->index));
+        fprintf(out, "Unique terms            : %d\n", indexTermCount());
     } else {
         fprintf(out, "Unique terms            : (build the index first)\n");
     }
@@ -84,8 +73,7 @@ void writeDocumentStats(FILE *out, const AppState *app, int pause)
 {
     const DocumentCollection *c = &app->documents;
     int *unique = NULL;
-    const Term *t;
-    const Posting *p;
+    const struct Posting *p;
     size_t i;
     char buf[8];
 
@@ -101,8 +89,9 @@ void writeDocumentStats(FILE *out, const AppState *app, int pause)
             for (i = 0; i < c->count; i++) {
                 unique[i] = 0;
             }
-            for (t = app->index; t != NULL; t = t->next) {
-                for (p = t->postings; p != NULL; p = p->next) {
+            for (int term = 0; term < indexTermCount(); term++) {
+                const struct Term *t = indexTermAt(term);
+                for (p = t->head; p != NULL; p = p->next) {
                     if (p->docID >= 1 && (size_t)p->docID <= c->count) {
                         unique[p->docID - 1]++;
                     }
@@ -138,15 +127,15 @@ void writeDocumentStats(FILE *out, const AppState *app, int pause)
 }
 
 
-TermStat computeTermStat(const Term *t)
+TermStat computeTermStat(const struct Term *t)
 {
     TermStat s;
-    const Posting *p;
+    const struct Posting *p;
 
     s.word = t->word;
     s.totalFreq = 0;
     s.docFreq = 0;
-    for (p = t->postings; p != NULL; p = p->next) {
+    for (p = t->head; p != NULL; p = p->next) {
         s.totalFreq += p->frequency;
         s.docFreq++;
     }
@@ -163,7 +152,6 @@ int ranksHigher(const TermStat *a, const TermStat *b)
 
 void writeIndexStats(FILE *out, const AppState *app)
 {
-    const Term *t;
     int terms = 0;
     long postings = 0;
     int singleDocTerms = 0;
@@ -180,7 +168,8 @@ void writeIndexStats(FILE *out, const AppState *app)
     widest.totalFreq = 0;
     widest.docFreq = 0;
 
-    for (t = app->index; t != NULL; t = t->next) {   
+    for (int term = 0; term < indexTermCount(); term++) {
+        const struct Term *t = indexTermAt(term);   
         TermStat s = computeTermStat(t);              
 
         terms++;
@@ -194,8 +183,8 @@ void writeIndexStats(FILE *out, const AppState *app)
         }
     }
 
-    memoryBytes = (long)terms * (long)sizeof(Term)
-                + postings * (long)sizeof(Posting);
+    memoryBytes = (long)MAX_TERMS * (long)sizeof(struct Term)
+                + postings * (long)sizeof(struct Posting);
 
     fprintf(out, "Unique terms            : %d\n", terms);
     fprintf(out, "Posting entries         : %ld (term-document pairs)\n", postings);
@@ -214,7 +203,6 @@ void writeTopTerms(FILE *out, const AppState *app, int n)
     TermStat top[MAX_TOP_TERMS];
     int filled = 0;
     int i, j;
-    const Term *t;
 
     if (n > MAX_TOP_TERMS) {
         n = MAX_TOP_TERMS;
@@ -225,7 +213,8 @@ void writeTopTerms(FILE *out, const AppState *app, int n)
         return;
     }
 
-    for (t = app->index; t != NULL; t = t->next) {
+    for (int term = 0; term < indexTermCount(); term++) {
+        const struct Term *t = indexTermAt(term);
         TermStat s = computeTermStat(t);
 
 

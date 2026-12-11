@@ -8,8 +8,6 @@
 
 const Document *findDocumentById(const DocumentCollection *docs, int id);
 
-int countTerms(const Term *head);
-
 void writeCollectionStats(FILE *out, const AppState *app);
 
 void writeDocumentStats(FILE *out, const AppState *app, int pause);
