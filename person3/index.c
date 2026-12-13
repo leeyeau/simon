@@ -13,7 +13,8 @@ int addWord(char word[], int docID)
     int position = -1;
     struct Posting *current;
     struct Posting *newPosting;
-
+    
+    // 不能接收过长，空单词。
     if (word == NULL)
     {
         return 0;
@@ -24,7 +25,7 @@ int addWord(char word[], int docID)
         return 0;
     }
 
-    // 在索引里找这个单词。
+    //找单词，-1 表示没找到。
     for (i = 0; i < termCount; i++)
     {
         if (strcmp(terms[i].word, word) == 0)
@@ -42,6 +43,7 @@ int addWord(char word[], int docID)
         {
             if (current->docID == docID)
             {
+                // 次数不能超过 int 能保存的最大值。
                 if (current->frequency == INT_MAX)
                 {
                 return 0;
@@ -56,7 +58,8 @@ int addWord(char word[], int docID)
     {
         return 0;
     }
-
+    
+// 如果没有这篇文档的记录，就整一个新记录。
     newPosting = malloc(sizeof(struct Posting));
     if (newPosting == NULL)
     {
@@ -65,7 +68,8 @@ int addWord(char word[], int docID)
 
     newPosting->docID = docID;
     newPosting->frequency = 1;
-
+    
+// 如果单词也是新的，先在单词库里加上这个单词。
     if (position == -1)
     {
         position = termCount;
@@ -80,6 +84,9 @@ int addWord(char word[], int docID)
 
     return 1;
 }
+
+// 找到单词就返回第一个记录的地址。
+  // 没找到或输入为空则返回 NULL。这里不打印。
 struct Posting *searchIndex(char word[])
 {
     int i;
@@ -98,6 +105,8 @@ struct Posting *searchIndex(char word[])
     }
     return NULL;
 }
+
+// 从第一个记录开始，顺着 next 依次打印。
 void displayPostings(struct Posting *head)
 {
     struct Posting *current = head;
@@ -114,6 +123,8 @@ void displayPostings(struct Posting *head)
         current = current->next;
     }
 }
+
+// 把 malloc 申请的记录逐个free。
 void freeIndex(void)
 {
     int i;
