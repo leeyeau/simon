@@ -1,7 +1,7 @@
 query,rank,doc_id,filename,score
-"football",1,449,"football/224.txt",7
-"football",2,280,"football/055.txt",6
-"football",3,339,"football/114.txt",6
-"football",4,366,"football/141.txt",6
-"football",5,249,"football/024.txt",5
-"football",6,422,"football/197.txt",5
+"football",1,280,"football/055.txt",3.3548
+"football",2,482,"football/257.txt",3.3240
+"football",3,422,"football/197.txt",3.3178
+"football",4,473,"football/248.txt",3.1921
+"football",5,433,"football/208.txt",3.1640
+"football",6,339,"football/114.txt",3.1573
