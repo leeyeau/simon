@@ -1,0 +1,20 @@
+1	olympic sprint champion 100m
+2	marathon world record
+3	indoor athletics championships medal
+4	drugs test ban sprinter
+5	test match wickets innings
+6	one day international batsman century
+7	bowler takes five wickets
+8	australia cricket tour captain
+9	premier league manager transfer
+10	champions league goal
+11	striker signs new contract
+12	referee penalty red card
+13	six nations scrum half
+14	england rugby injury flanker
+15	fly half conversion penalty try
+16	wales grand slam
+17	australian open final seed
+18	wimbledon champion serve
+19	davis cup singles match
+20	set tie break seeded player

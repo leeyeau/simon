@@ -1,0 +1,27 @@
+=== BENCHMARK ===
+Query file              : archive/BBC_TEST/query.txt (20 queries)
+Ranking used for timing : BM25
+Documents               : 737
+Total words             : 260080
+Indexed terms           : 13359
+Posting entries         : 140875
+Index memory            : 4220080 bytes
+Document text in memory : 1449352 bytes
+Document load time      : 0.047 s
+Index build time        : 0.021 s
+Load + build time       : 0.067 s
+
+Method                               Avg ms     Worst ms      Query    Queries/s
+A: linear scan of documents         10.2543      11.4210         15           98
+B: index, linear term lookup         0.0777       0.1275         20        12863
+C: index, hash table lookup          0.0334       0.0650          6        29927
+Queries where the three rankings differ: 0
+
+Term lookup only: linear 10.647 us, hash 0.016 us per word
+
+Quality over 20 judged queries (top 100 results)
+Ranking                         P@5     P@10     R@10     R@20      MRR
+Frequency, all words         0.9300   0.8750   0.0685   0.1249   0.9500
+Frequency, no stopwords      0.9300   0.8750   0.0685   0.1249   0.9500
+TF-IDF, no stopwords         0.9200   0.9100   0.0719   0.1369   0.9500
+BM25, no stopwords           0.9800   0.9600   0.0747   0.1452   1.0000
