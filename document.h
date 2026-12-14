@@ -23,6 +23,8 @@ int loadDocuments(const char *folder_path,
                   const char *manifest_path,
                   DocumentCollection *collection);
 
+void displayDocumentList(const DocumentCollection *collection);
+
 void freeDocuments(DocumentCollection *collection);
 
 #endif
