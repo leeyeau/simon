@@ -155,7 +155,6 @@ void writeIndexStats(FILE *out, const AppState *app)
     int terms = 0;
     long postings = 0;
     int singleDocTerms = 0;
-    long memoryBytes;
     TermStat widest;
 
     fprintf(out, "=== INDEX STATISTICS ===\n");
@@ -183,9 +182,6 @@ void writeIndexStats(FILE *out, const AppState *app)
         }
     }
 
-    memoryBytes = (long)MAX_TERMS * (long)sizeof(struct Term)
-                + postings * (long)sizeof(struct Posting);
-
     fprintf(out, "Unique terms            : %d\n", terms);
     fprintf(out, "Posting entries         : %ld (term-document pairs)\n", postings);
     if (terms > 0) {
@@ -195,7 +191,8 @@ void writeIndexStats(FILE *out, const AppState *app)
         fprintf(out, "Longest posting list    : \"%s\" (%d documents)\n",
                 widest.word, widest.docFreq);
     }
-    fprintf(out, "Approx. index memory    : %ld bytes\n\n", memoryBytes);
+    fprintf(out, "Approx. index memory    : %lu bytes\n\n",
+            (unsigned long)indexMemoryBytes());
 }
 
 void writeTopTerms(FILE *out, const AppState *app, int n)

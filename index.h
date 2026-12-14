@@ -1,26 +1,28 @@
-#ifndef INDEX_H
-#define INDEX_H
+#ifndef DOCUMENT_H
+#define DOCUMENT_H
 
-#define MAX_TERMS 20000
-#define MAX_WORD_LENGTH 100
+#include <stddef.h>
 
-struct Posting
-{
-    int docID;
-    int frequency;
-    struct Posting *next;
-};
+#define DOCUMENT_FILENAME_MAX 512
 
-struct Term
-{
-    char word[MAX_WORD_LENGTH];
-    struct Posting *head;
-};
+typedef struct {
+    int id;
+    char filename[DOCUMENT_FILENAME_MAX];
+    char *content;
+    size_t content_length;
+    size_t word_count;
+} Document;
 
-int addWord(char word[], int docID);
-struct Posting *searchIndex(char word[]);
-void displayPostings(struct Posting *head);
-void freeIndex(void);
-int indexTermCount(void);
-const struct Term *indexTermAt(int position);
+typedef struct {
+    Document *items;
+    size_t count;
+    size_t total_words;
+} DocumentCollection;
+
+int loadDocuments(const char *folder_path,
+                  const char *manifest_path,
+                  DocumentCollection *collection);
+
+void freeDocuments(DocumentCollection *collection);
+
 #endif
