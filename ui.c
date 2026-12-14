@@ -142,25 +142,6 @@ int readText(const char *prompt, char buf[], size_t size, const char *defaultTex
     return 1;
 }
 
-int isSafeFileName(const char *name)
-{
-    if (name[0] == '\0') {
-        return 0;
-    }
-    return strpbrk(name, "*?\"<>|") == NULL;
-}
-
-int askYesNo(const char *prompt)
-{
-    char buf[16];
-
-    if (readLine(prompt, buf, sizeof buf) != INPUT_OK) {
-        return 0;
-    }
-    trim(buf);
-    return buf[0] == 'y' || buf[0] == 'Y';
-}
-
 void pauseForEnter(void)
 {
     char buf[8];
@@ -170,7 +151,3 @@ void pauseForEnter(void)
     }
 }
 
-void printLine(void)
-{
-    printf("----------------------------------------------------------\n");
-}

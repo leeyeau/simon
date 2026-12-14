@@ -23,14 +23,8 @@ int readIntInRange(const char *prompt, int min, int max, int *out);
 int readText(const char *prompt, char buf[], size_t size, const char *defaultText);
 
 
-int isSafeFileName(const char *name);
-
-int askYesNo(const char *prompt);
-
 void pauseForEnter(void);
 
 int inputClosed(void);
-
-void printLine(void);
 
 #endif
