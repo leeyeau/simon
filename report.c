@@ -21,9 +21,9 @@ void writeResultsTable(FILE *out, const AppState *app, int limit)
     int i;
     int shown = (app->resultCount < limit) ? app->resultCount : limit;
 
-    fprintf(out, "%-5s %-7s %7s  %s\n", "Rank", "DocID", "Score", "File");
+    fprintf(out, "%-5s %-7s %10s  %s\n", "Rank", "DocID", "Score", "File");
     for (i = 0; i < shown; i++) {
-        fprintf(out, "%-5d %-7d %7d  %s\n",
+        fprintf(out, "%-5d %-7d %10.4f  %s\n",
                 i + 1,
                 app->results[i].docID,
                 app->results[i].score,
@@ -63,6 +63,7 @@ int writeTextReport(const AppState *app, const char *path)
         fprintf(fp, "No search has been run yet.\n");
     } else {
         fprintf(fp, "Query            : %s\n", app->lastQuery);
+        fprintf(fp, "Ranking method   : %s\n", rankingName(app->ranking));
         fprintf(fp, "Results retained : %d\n\n", app->resultCount);
         if (app->resultCount == 0) {
             fprintf(fp, "No documents matched this query.\n");
@@ -94,7 +95,7 @@ int writeCsvReport(const AppState *app, const char *path)
         writeCsvField(fp, app->lastQuery);
         fprintf(fp, ",%d,%d,", i + 1, app->results[i].docID);
         writeCsvField(fp, docName(app, app->results[i].docID));
-        fprintf(fp, ",%d\n", app->results[i].score);
+        fprintf(fp, ",%.4f\n", app->results[i].score);
     }
 
     if (fclose(fp) != 0) {

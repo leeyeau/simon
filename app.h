@@ -1,4 +1,3 @@
-
 #ifndef APP_H
 #define APP_H
 
@@ -14,7 +13,7 @@
 
 typedef struct {
     int docID;
-    int score;
+    double score;
 } SearchResult;
 
 typedef struct {
@@ -24,7 +23,11 @@ typedef struct {
     SearchResult results[MAX_RESULTS];   
     int resultCount;
     char lastQuery[MAX_QUERY_LEN];
-    int topN;                       
+    int topN;
+    RankingMethod ranking;
+    const char *folder;
+    double loadSeconds;
+    double buildSeconds;
 } AppState;
 
 #endif
