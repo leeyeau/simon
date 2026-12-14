@@ -1,25 +1,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
 
 #include "document.h"
+#include "tokenizer.h"
 
 /* Count the words in a document */
 static size_t countWords(const char *text)
 {
+    char word[WORD_LEN];
     size_t count = 0;
-    int inWord = 0;
 
-    while (*text != '\0') {
-        if (isspace((unsigned char)*text)) {
-            inWord = 0;
-        } else if (!inWord) {
-            count++;
-            inWord = 1;
-        }
-
-        text++;
+    while (nextTextWord(&text, word)) {
+        count++;
     }
 
     return count;
@@ -37,6 +30,7 @@ int loadDocuments(const char *folder_path,
     char *content;
     long fileSize;
     size_t bytesRead;
+    size_t listed = 0;
     Document *newItems;
 
     collection->items = NULL;
@@ -51,11 +45,15 @@ int loadDocuments(const char *folder_path,
     }
 
     while (fgets(filename, sizeof(filename), list) != NULL) {
-
         filename[strcspn(filename, "\r\n")] = '\0';
 
         if (filename[0] == '\0') {
             continue;
+        }
+        for (char *c = filename; *c != '\0'; c++) {
+            if (*c == '\\') {
+                *c = '/';
+            }
         }
         if (strlen(filename) >= DOCUMENT_FILENAME_MAX) {
         continue;
@@ -66,6 +64,7 @@ int loadDocuments(const char *folder_path,
             continue;
         }
 
+        listed++;
         file = fopen(fullPath, "rb");
 
         if (file == NULL) {
@@ -125,24 +124,11 @@ int loadDocuments(const char *folder_path,
     }
 
     fclose(list);
+    if (listed > collection->count) {
+        printf("Skipped %d empty or unreadable file(s).\n",
+               (int)(listed - collection->count));
+    }
     return 1;
-}
-
-/* Display the first five documents */
-void displayDocumentList(const DocumentCollection *collection)
-{
-    size_t i;
-    size_t limit = collection->count;
-
-    if (limit > 5) {
-        limit = 5;
-    }
-
-    for (i = 0; i < limit; i++) {
-        printf("ID: %d\n", collection->items[i].id);
-        printf("Filename: %s\n", collection->items[i].filename);
-        printf("Words: %zu\n\n", collection->items[i].word_count);
-    }
 }
 
 /* Free the allocated memory */
