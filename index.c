@@ -1,137 +1,167 @@
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
-#include <limits.h>
-#include "index.h"
-#include <stdio.h>
 
-static struct Term terms[MAX_TERMS];
+#include "index.h"
+
+static struct Term *terms = NULL;
 static int termCount = 0;
+static int termCapacity = 0;
+static int *table = NULL;
+static size_t tableSize = 0;
+static long postingCount = 0;
+
+static unsigned long hashWord(const char *word)
+{
+    unsigned long hash = 2166136261UL;
+
+    while (*word != '\0') {
+        hash ^= (unsigned char)*word++;
+        hash *= 16777619UL;
+    }
+    return hash;
+}
+
+static size_t findSlot(const char *word)
+{
+    size_t slot = hashWord(word) & (tableSize - 1);
+
+    while (table[slot] != 0 && strcmp(terms[table[slot] - 1].word, word) != 0) {
+        slot = (slot + 1) & (tableSize - 1);
+    }
+    return slot;
+}
+
+static int growTable(void)
+{
+    size_t newSize = tableSize == 0 ? 1024 : tableSize * 2;
+    int *newTable = calloc(newSize, sizeof *newTable);
+
+    if (newTable == NULL) {
+        return 0;
+    }
+    free(table);
+    table = newTable;
+    tableSize = newSize;
+    for (int i = 0; i < termCount; i++) {
+        table[findSlot(terms[i].word)] = i + 1;
+    }
+    return 1;
+}
+
+static int findOrAddTerm(const char *word)
+{
+    size_t slot;
+
+    if ((size_t)(termCount + 1) * 2 > tableSize && !growTable()) {
+        return -1;
+    }
+    slot = findSlot(word);
+    if (table[slot] != 0) {
+        return table[slot] - 1;
+    }
+
+    if (termCount == termCapacity) {
+        int newCapacity = termCapacity == 0 ? 1024 : termCapacity * 2;
+        struct Term *newTerms = realloc(terms, (size_t)newCapacity * sizeof *terms);
+
+        if (newTerms == NULL) {
+            return -1;
+        }
+        terms = newTerms;
+        termCapacity = newCapacity;
+    }
+    strcpy(terms[termCount].word, word);
+    terms[termCount].head = NULL;
+    table[slot] = termCount + 1;
+    return termCount++;
+}
+
+int addPosting(const char word[], int docID, int frequency)
+{
+    struct Posting *posting;
+    int position;
+
+    if (word == NULL || word[0] == '\0' || strlen(word) >= MAX_WORD_LENGTH
+        || docID < 0 || frequency <= 0) {
+        return 0;
+    }
+    posting = malloc(sizeof *posting);
+    if (posting == NULL) {
+        return 0;
+    }
+    position = findOrAddTerm(word);
+    if (position < 0) {
+        free(posting);
+        return 0;
+    }
+
+    posting->docID = docID;
+    posting->frequency = frequency;
+    // 把新记录接到链表开头。
+    posting->next = terms[position].head;
+    terms[position].head = posting;
+
+    postingCount++;
+    return 1;
+}
 
 int addWord(char word[], int docID)
 {
-    int i;
-    int position = -1;
-    struct Posting *current;
-    struct Posting *newPosting;
-
-    if (word == NULL)
-    {
-        return 0;
-    }
-
-    if (word[0] == '\0' || strlen(word) >= MAX_WORD_LENGTH || docID < 0)
-    {
-        return 0;
-    }
-
     // 在索引里找这个单词。
-    for (i = 0; i < termCount; i++)
-    {
-        if (strcmp(terms[i].word, word) == 0)
-        {
-        position = i;
-        break;
+    struct Posting *head = searchIndex(word);
+
+    // 同一个单词在同一篇文档里再次出现，次数加 1。
+    if (head != NULL && head->docID == docID) {
+        if (head->frequency == INT_MAX) {
+            return 0;
         }
+        head->frequency++;
+        return 1;
     }
-
-    if (position != -1)
-    {
-        // 同一个单词在同一篇文档里再次出现，次数加 1。
-        current = terms[position].head;
-        while (current != NULL)
-        {
-            if (current->docID == docID)
-            {
-                if (current->frequency == INT_MAX)
-                {
-                return 0;
-                }
-                current->frequency++;
-                return 1;
-            }
-            current = current->next;
-        }
-    }
-    else if (termCount == MAX_TERMS)
-    {
-        return 0;
-    }
-
-    newPosting = malloc(sizeof(struct Posting));
-    if (newPosting == NULL)
-    {
-        return 0;
-    }
-
-    newPosting->docID = docID;
-    newPosting->frequency = 1;
-
-    if (position == -1)
-    {
-        position = termCount;
-        strcpy(terms[position].word, word);
-        terms[position].head = NULL;
-        termCount++;
-    }
-
-    // 把新记录接到链表开头。
-    newPosting->next = terms[position].head;
-    terms[position].head = newPosting;
-
-    return 1;
+    return addPosting(word, docID, 1);
 }
+
 struct Posting *searchIndex(char word[])
 {
-    int i;
+    size_t slot;
 
-    if (word == NULL || word[0] == '\0')
-    {
+    if (word == NULL || word[0] == '\0' || tableSize == 0) {
         return NULL;
     }
+    slot = findSlot(word);
+    return table[slot] == 0 ? NULL : terms[table[slot] - 1].head;
+}
 
-    for (i = 0; i < termCount; i++)
-    {
-    if (strcmp(terms[i].word, word) == 0)
-    {
-        return terms[i].head;
-    }
+struct Posting *searchIndexLinear(char word[])
+{
+    for (int i = 0; i < termCount; i++) {
+        if (strcmp(terms[i].word, word) == 0) {
+            return terms[i].head;
+        }
     }
     return NULL;
 }
-void displayPostings(struct Posting *head)
-{
-    struct Posting *current = head;
 
-    if (head == NULL)
-    {
-        printf("No documents found.\n");
-        return;
-    }
-
-    while (current != NULL)
-    {
-        printf("Doc %d: %d times\n", current->docID, current->frequency);
-        current = current->next;
-    }
-}
 void freeIndex(void)
 {
-    int i;
-    struct Posting *current;
-    struct Posting *nextPosting;
+    for (int i = 0; i < termCount; i++) {
+        struct Posting *current = terms[i].head;
 
-    for (i = 0; i < termCount; i++)
-    {
-        current = terms[i].head;
-        while (current != NULL)
-        {
-            nextPosting = current->next;
+        while (current != NULL) {
+            struct Posting *next = current->next;
             free(current);
-            current = nextPosting;
+            current = next;
         }
-        terms[i].head = NULL;
     }
+    free(terms);
+    free(table);
+    terms = NULL;
+    table = NULL;
     termCount = 0;
+    termCapacity = 0;
+    tableSize = 0;
+    postingCount = 0;
 }
 
 int indexTermCount(void)
@@ -139,10 +169,21 @@ int indexTermCount(void)
     return termCount;
 }
 
+long indexPostingCount(void)
+{
+    return postingCount;
+}
+
+size_t indexMemoryBytes(void)
+{
+    return (size_t)termCapacity * sizeof *terms
+         + tableSize * sizeof *table
+         + (size_t)postingCount * sizeof(struct Posting);
+}
+
 const struct Term *indexTermAt(int position)
 {
-    if (position < 0 || position >= termCount)
-    {
+    if (position < 0 || position >= termCount) {
         return NULL;
     }
     return &terms[position];
